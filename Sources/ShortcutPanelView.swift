@@ -158,6 +158,8 @@ struct PanelColumns {
     static let minColumnWidth: CGFloat = 148
     static let maxColumnWidth: CGFloat = 300
     static let minPanelHeight: CGFloat = 240
+    /// 列数上限：面板宁可高一点，也不要摊成 7 列那种扁长条。
+    static let maxColumns: Int = 5
     static let fallbackSize = NSSize(width: 1452, height: 860)
 
     static func maxSize(for screen: NSScreen?) -> NSSize {
@@ -198,7 +200,9 @@ struct PanelColumns {
                 if rowsPerColumn >= 4 {
                     let columns = pack(rows, rowsPerColumn: rowsPerColumn)
                     let needed = contentWidth(columnCount: columns.count, columnWidth: width)
-                    if needed <= maxSize.width {
+                    // 从矮面板往上试，列数会随高度递减；加上列数上限后，
+                    // 第一个可行解就是「不超过 5 列」里最紧凑的那个矩形。
+                    if columns.count <= Self.maxColumns && needed <= maxSize.width {
                         // 面板高度按「最高的那一列」实算，不用试探用的 height，
                         // 否则底部会多出一条十几点的空玻璃。
                         let tallest = CGFloat(columns.map { $0.count }.max() ?? 0) * rowHeight
